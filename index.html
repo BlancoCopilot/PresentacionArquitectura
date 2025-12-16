@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentación Proyecto Docker - UCB</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="presentation-container">
+
+        <!-- SLIDE 1: Portada -->
+        <div class="slide cover active">
+            <div class="slide-content">
+                <h1 class="slide-title">Orientación Vocacional + IA</h1>
+                <p>Ingeniería de Sistemas</p>
+                <p>Arquitectura Computacional</p>
+                <br>
+                <p class="accent">Universidad Católica Boliviana "San Pablo"</p>
+                <p style="font-size: 1.2rem; margin-top: 20px;">La Paz - Bolivia</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Problema y Motivación -->
+        <div class="slide">
+            <h2 class="slide-title">Problema y Motivación</h2>
+            <div class="slide-content slide-text">
+                <ul>
+                    <li>Poca orientación vocacional accesible 24/7.</li>
+                    <li>Dependencia de orientación presencial o folletos físicos.</li>
+                    <li>Acceso fragmentado a la información (múltiples PDFs).</li>
+                    <li>Necesidad de una herramienta interactiva moderna.</li>
+                    <li>Dificultad para comparar mallas curriculares rápidamente.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 3: Objetivo y Solución -->
+        <div class="slide">
+            <h2 class="slide-title">Objetivo y Solución</h2>
+            <div class="slide-content slide-text">
+                <p><strong>Objetivo:</strong> Desarrollar una aplicación web centralizada que oriente a futuros
+                    estudiantes mediante IA.</p>
+                <br>
+                <p><strong>Solución Propuesta:</strong></p>
+                <ul>
+                    <li>Chatbot inteligente con contexto de la universidad.</li>
+                    <li>Base de datos NoSQL (JSON) fácil de mantener.</li>
+                    <li>Dockerización para despliegue estándar y portable.</li>
+                    <li>API de OpenAI para análisis de lenguaje natural.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Arquitectura General -->
+        <div class="slide">
+            <h2 class="slide-title">Arquitectura General</h2>
+            <div class="slide-content slide-text">
+                <div style="text-align: center;">
+                    <br>
+                    <p style="font-size: 1.2rem; margin-bottom: 30px;">
+                        Browser (Cliente) ➔ Docker Host (Puerto 8000) ➔ Contenedor Flask (Puerto 5000)
+                    </p>
+                    <div
+                        style="border: 2px solid #ccc; padding: 20px; border-radius: 10px; background: #f9f9f9; display: inline-block;">
+                        <strong>Componentes Internos:</strong>
+                        <ul style="text-align: left; margin-top: 15px;">
+                            <li>Frontend: HTML5 / CSS3 / JS</li>
+                            <li>Backend: Python (Flask)</li>
+                            <li>Datos: careers.json</li>
+                            <li>IA: OpenAI API</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Estructura de Datos JSON -->
+        <div class="slide">
+            <h2 class="slide-title">Diseño de Datos (JSON)</h2>
+            <div class="slide-content slide-text two-col">
+                <div>
+                    <p>Almacenamiento No-Relacional flexible:</p>
+                    <ul>
+                        <li>Clave principal: Nombre de carrera</li>
+                        <li>Datos puros sin esquema rígido de SQL.</li>
+                        <li>Permite arrays para materias y tags.</li>
+                    </ul>
+                </div>
+                <div>
+                    <pre style="font-size: 0.85rem; margin-top: 0;">
+{
+    "Ingeniería de Sistemas": {
+        "descripcion": "...",
+        "duracion": "9 semestres",
+        "tags": ["tecnología", "IA"],
+        "malla": {
+            "Semestre 1": ["Progra I", ...],
+            "Semestre 2": ["Progra II", ...]
+        }
+    }
+}
+                    </pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Dockerfile -->
+        <div class="slide">
+            <h2 class="slide-title">Construcción de Imagen: Dockerfile</h2>
+            <div class="slide-content slide-text">
+                <p>Base optimizada <code>python:3.11-slim</code> para menor peso.</p>
+                <pre>
+# Imagen base oficial y ligera
+FROM python:3.11-slim
+
+# Directorio de trabajo
+WORKDIR /app
+
+# Copia de requisitos e instalación
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copia del código fuente
+COPY . .
+
+# Exposición del puerto interno
+EXPOSE 5000
+
+# Comando de ejecución
+CMD ["python", "app.py"]
+                </pre>
+            </div>
+        </div>
+
+        <!-- SLIDE 7: Docker Compose -->
+        <div class="slide">
+            <h2 class="slide-title">Orquestación: docker-compose.yml</h2>
+            <div class="slide-content slide-text">
+                <pre>
+services:
+  backend:
+    build: ./backend
+    image: hecto1/backend:latest
+    ports:
+      - "8000:5000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend:/app  # Hot-reload en desarrollo
+                </pre>
+                <p style="font-size: 1rem; margin-top: 10px;">Mapeo de puertos: Host 8000 ➔ Contenedor 5000</p>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: Estructura del Proyecto -->
+        <div class="slide">
+            <h2 class="slide-title">Estructura de Carpetas</h2>
+            <div class="slide-content slide-text two-col">
+                <div>
+                    <pre style="line-height: 1.4;">
+root/
+├── docker-compose.yml
+├── .env
+├── backend/
+│   ├── Dockerfile
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── careers.json  <-- (Datos)
+│   ├── static/
+│   │   ├── styles.css
+│   │   └── iconos...
+│   └── templates/
+│       └── index.html
+└── presentacion/
+                    </pre>
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <p>Organización modular separando código fuente (backend), configuración de despliegue
+                        (docker-compose) y documentación/presentación.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 9: Contenedores e Imágenes -->
+        <div class="slide">
+            <h2 class="slide-title">Imágenes y Contenedores</h2>
+            <div class="slide-content slide-text">
+                <ul>
+                    <li><strong>Imagen Base:</strong> <code>python:3.11-slim</code> (Oficial, segura y pequeña).</li>
+                    <li><strong>Imagen Construida:</strong> <code>hecto1/backend:latest</code></li>
+                    <li><strong>Contenedor:</strong> Instancia en ejecución del servicio <code>backend</code> definido
+                        en compose.</li>
+                </ul>
+                <div style="text-align: center; margin-top: 20px;">
+                    <img src="Docker-compose.png" alt="Docker Compose Execution" class="screenshot-img" style="max-width: 90%; max-height: 300px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: Performance y Ejecución -->
+        <div class="slide">
+            <h2 class="slide-title">Performance y Ejecución</h2>
+            <div class="slide-content slide-text">
+                <p>Verificación de rendimiento y recursos:</p>
+                <pre>
+# Ver logs en tiempo real
+docker compose logs -f backend
+
+# Ver uso de recursos (CPU/RAM)
+docker stats
+                </pre>
+                <ul>
+                    <li>Tiempo de respuesta < 200ms en localhost.</li>
+                    <li>Uso de RAM optimizado (~60MB) gracias a imagen slim.</li>
+                    <li>Despliegue portátil: funciona igual en macOS y Windows.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SLIDE 11: Docker Hub y Exportación -->
+        <div class="slide">
+            <h2 class="slide-title">Exportación y Docker Hub</h2>
+            <div class="slide-content slide-text">
+                <p>Comandos para distribuir la solución:</p>
+                <div class="two-col">
+                    <pre style="font-size: 0.9rem; margin-top: 10px;">
+# 1. Construir
+docker build -t hecto1/backend:latest ./backend
+
+# 2. Login
+docker login
+
+# 3. Subir a la nube
+docker push hecto1/backend:latest
+                    </pre>
+                    <div style="margin-top: 10px; display: flex; justify-content: center; align-items: center;">
+                        <img src="Docker hub.png" alt="Docker Hub Repository" class="screenshot-img" style="max-width: 100%; max-height: 200px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Demo y Conclusiones -->
+        <div class="slide">
+            <h2 class="slide-title">Demo y Conclusiones</h2>
+            <div class="slide-content slide-text">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img src="Ventana principal.png" alt="Ventana Principal Chatbot" class="screenshot-img" style="max-width: 80%; max-height: 350px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
+                </div>
+                <ul>
+                    <li><strong>Eficiencia:</strong> La búsqueda en JSON local es instantánea.</li>
+                    <li><strong>Escalabilidad:</strong> Arquitectura lista para migrar a microservicios.</li>
+                    <li><strong>Impacto:</strong> Herramienta real para ayudar a estudiantes.</li>
+                </ul>
+                <p style="text-align: center; margin-top: 20px; font-weight: bold;">¡Gracias por su atención!</p>
+            </div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="controls">
+            <button class="nav-btn zoom-btn" id="zoom-btn" title="Alternar zoom">🔍</button>
+            <span class="counter"><span id="current-slide">1</span> / <span id="total-slides">12</span></span>
+            <button class="nav-btn" id="prev">❮ Anterior</button>
+            <button class="nav-btn" id="next">Siguiente ❯</button>
+        </div>
+        
+        <!-- Modal para zoom de imágenes -->
+        <div id="zoom-modal" class="zoom-modal">
+            <span class="zoom-close">&times;</span>
+            <img class="zoom-content" id="zoomed-img">
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
